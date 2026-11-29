@@ -28,7 +28,7 @@ export default async function Login({ searchParams }) {
         ) : (
           <p className="admin-error" role="alert">
             No dashboard password is set. In Vercel, open this project's Settings, then
-            Environment Variables, add ADMIN_PASSWORD with at least 12 characters, and redeploy.
+            Environment Variables, add ADMIN_PASSWORD with at least 8 characters, and redeploy.
           </p>
         )}
         <a href="/">Back to the site</a>

@@ -12,7 +12,7 @@ Next.js site. All content (site text, services, projects, experience, skills) is
 
 1. Import this repo at vercel.com/new.
 2. In the project, open **Storage → Create Database → Neon** and pick the Free plan. This adds `DATABASE_URL` to the project.
-3. In **Settings → Environment Variables**, add `ADMIN_PASSWORD` (at least 12 characters). This is the dashboard password.
+3. In **Settings → Environment Variables**, add `ADMIN_PASSWORD` (at least 8 characters). This is the dashboard password.
 4. Redeploy. The build creates and fills the tables.
 
 ## Dashboard
