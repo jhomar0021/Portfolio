@@ -14,6 +14,13 @@ const read = async (name) =>
 
 const sql = postgres(url, { max: 1, prepare: false, onnotice: () => {} });
 
+async function seedIfEmpty(table, rows) {
+  const [{ count }] = await sql`select count(*)::int from ${sql(table)}`;
+  if (count > 0) return;
+  await sql`insert into ${sql(table)} ${sql(rows)}`;
+  console.log(`[db] Seeded ${rows.length} rows into ${table}.`);
+}
+
 try {
   await sql`create table if not exists projects (
     id serial primary key,
@@ -38,28 +45,34 @@ try {
     name text not null,
     sort_order integer not null default 0
   )`;
+  await sql`create table if not exists services (
+    id serial primary key,
+    title text not null,
+    text text not null,
+    sort_order integer not null default 0
+  )`;
+  await sql`create table if not exists settings (
+    key text primary key,
+    value text not null default ''
+  )`;
+  await sql`create table if not exists login_attempts (
+    id serial primary key,
+    ip text not null,
+    at timestamptz not null default now()
+  )`;
 
-  const [{ count: p }] = await sql`select count(*)::int from projects`;
-  if (p === 0) {
-    const rows = (await read("projects")).map((r, i) => ({
-      title: r.title, category: r.category, description: r.description,
-      built_with: r.builtWith, image: r.image, link: r.link, sort_order: i,
-    }));
-    await sql`insert into projects ${sql(rows)}`;
-    console.log(`[db] Seeded ${rows.length} projects.`);
-  }
-  const [{ count: e }] = await sql`select count(*)::int from experiences`;
-  if (e === 0) {
-    const rows = (await read("experience")).map((r, i) => ({ ...r, sort_order: i }));
-    await sql`insert into experiences ${sql(rows)}`;
-    console.log(`[db] Seeded ${rows.length} experiences.`);
-  }
-  const [{ count: s }] = await sql`select count(*)::int from skills`;
-  if (s === 0) {
-    const rows = (await read("skills")).map((name, i) => ({ name, sort_order: i }));
-    await sql`insert into skills ${sql(rows)}`;
-    console.log(`[db] Seeded ${rows.length} skills.`);
-  }
+  await seedIfEmpty("projects", (await read("projects")).map((r, i) => ({
+    title: r.title, category: r.category, description: r.description,
+    built_with: r.builtWith, image: r.image, link: r.link, sort_order: i,
+  })));
+  await seedIfEmpty("experiences", (await read("experience")).map((r, i) => ({ ...r, sort_order: i })));
+  await seedIfEmpty("skills", (await read("skills")).map((name, i) => ({ name, sort_order: i })));
+  await seedIfEmpty("services", (await read("services")).map((r, i) => ({ ...r, sort_order: i })));
+
+  // Settings: add any key that is missing, never change one that exists.
+  const site = Object.entries(await read("site")).map(([key, value]) => ({ key, value }));
+  await sql`insert into settings ${sql(site)} on conflict (key) do nothing`;
+
   console.log("[db] Database ready.");
 } finally {
   await sql.end();
