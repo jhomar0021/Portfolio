@@ -1,7 +1,9 @@
 import { redirect } from "next/navigation";
-import { isSignedIn, passwordConfigured } from "@/lib/auth";
+import { isSignedIn, storedHash } from "@/lib/auth";
+import { databaseUrl } from "@/lib/db";
 import { signIn } from "../actions";
 
+export const dynamic = "force-dynamic";
 export const metadata = { title: "Sign in | Portfolio dashboard", robots: { index: false } };
 
 const errors = {
@@ -12,7 +14,8 @@ const errors = {
 export default async function Login({ searchParams }) {
   if (await isSignedIn()) redirect("/admin");
   const { error } = await searchParams;
-  const configured = passwordConfigured();
+  const configured = Boolean(databaseUrl);
+  if (configured && !(await storedHash())) redirect("/admin/setup");
 
   return (
     <main className="admin admin-login">
@@ -27,8 +30,8 @@ export default async function Login({ searchParams }) {
           </>
         ) : (
           <p className="admin-error" role="alert">
-            No dashboard password is set. In Vercel, open this project's Settings, then
-            Environment Variables, add ADMIN_PASSWORD with at least 8 characters, and redeploy.
+            No database is connected, so the dashboard can't be used yet. In Vercel, open this
+            project's Storage tab, create a Neon database, then redeploy.
           </p>
         )}
         <a href="/">Back to the site</a>

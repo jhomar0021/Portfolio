@@ -55,6 +55,11 @@ try {
     key text primary key,
     value text not null default ''
   )`;
+  await sql`create table if not exists admin_auth (
+    id integer primary key check (id = 1),
+    password_hash text not null,
+    updated_at timestamptz not null default now()
+  )`;
   await sql`create table if not exists login_attempts (
     id serial primary key,
     ip text not null,

@@ -2,7 +2,7 @@ import { useId } from "react";
 import { requireSignIn } from "@/lib/auth";
 import { getContent } from "@/lib/content";
 import {
-  deleteItem, saveExperience, saveProject, saveService, saveSite, saveSkills, signOut,
+  changePassword, deleteItem, saveExperience, saveProject, saveService, saveSite, saveSkills, signOut,
 } from "./actions";
 
 export const metadata = { title: "Portfolio dashboard", robots: { index: false } };
@@ -23,6 +23,13 @@ const siteFields = [
   ["cv_url", "CV file link", "input"],
   ["photo", "Photo link", "input"],
 ];
+
+const passwordErrors = {
+  current: "The current password isn't right. Try again.",
+  short: "Use at least 8 characters for the new password.",
+  mismatch: "The two new passwords don't match. Type them again.",
+  locked: "Too many wrong passwords. Wait 15 minutes, then try again.",
+};
 
 function Field({ label, name, value = "", as = "input", rows = 3, type = "text", hint, required }) {
   const id = useId();
@@ -120,6 +127,7 @@ export default async function Admin({ searchParams }) {
           <a href="#projects">Projects</a>
           <a href="#experience">Experience</a>
           <a href="#skills">Skills</a>
+          <a href="#password">Password</a>
         </nav>
         <a href="/" target="_blank" rel="noopener">View site</a>
         <form action={signOut}><button type="submit" className="admin-link">Sign out</button></form>
@@ -181,6 +189,18 @@ export default async function Admin({ searchParams }) {
           <button type="submit" className="btn btn-small">Save skills</button>
         </form>
       </Section>
+
+      <section id="password" className="admin-section">
+        <h2>Password</h2>
+        {saved === "password" ? <p className="admin-saved" role="status">Password changed. Other devices are signed out.</p> : null}
+        {passwordErrors[error] ? <p className="admin-error" role="alert">{passwordErrors[error]}</p> : null}
+        <form action={changePassword} className="admin-form">
+          <Field label="Current password" name="current" type="password" required />
+          <Field label="New password" name="password" type="password" hint="At least 8 characters." required />
+          <Field label="New password again" name="confirm" type="password" required />
+          <button type="submit" className="btn btn-small">Change password</button>
+        </form>
+      </section>
     </main>
   );
 }

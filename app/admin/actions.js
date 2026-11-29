@@ -4,18 +4,44 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { sql } from "@/lib/db";
 import {
-  endSession, passwordMatches, recordFailedAttempt, requireSignIn, startSession, tooManyAttempts,
+  MIN_LENGTH, createFirstPassword, endSession, passwordMatches, recordFailedAttempt,
+  replacePassword, requireSignIn, startSession, tooManyAttempts,
 } from "@/lib/auth";
 import seedSite from "@/data/site.json";
 
 export async function signIn(formData) {
   if (await tooManyAttempts()) redirect("/admin/login?error=locked");
-  if (!passwordMatches(formData.get("password") || "")) {
+  if (!(await passwordMatches(formData.get("password") || ""))) {
     await recordFailedAttempt();
     redirect("/admin/login?error=wrong");
   }
   await startSession();
   redirect("/admin");
+}
+
+// First-run only: sets the dashboard password when none exists yet.
+export async function createPassword(formData) {
+  const password = String(formData.get("password") || "");
+  if (password.length < MIN_LENGTH) redirect("/admin/setup?error=short");
+  if (password !== String(formData.get("confirm") || "")) redirect("/admin/setup?error=mismatch");
+  if (!(await createFirstPassword(password))) redirect("/admin/login");
+  await startSession();
+  redirect("/admin");
+}
+
+export async function changePassword(formData) {
+  await requireSignIn();
+  if (await tooManyAttempts()) redirect("/admin?error=locked#password");
+  if (!(await passwordMatches(formData.get("current") || ""))) {
+    await recordFailedAttempt();
+    redirect("/admin?error=current#password");
+  }
+  const password = String(formData.get("password") || "");
+  if (password.length < MIN_LENGTH) redirect("/admin?error=short#password");
+  if (password !== String(formData.get("confirm") || "")) redirect("/admin?error=mismatch#password");
+  await replacePassword(password);
+  await startSession();
+  redirect("/admin?saved=password#password");
 }
 
 export async function signOut() {
