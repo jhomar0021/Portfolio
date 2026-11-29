@@ -8,6 +8,8 @@ import {
   replacePassword, requireSignIn, startSession, tooManyAttempts,
 } from "@/lib/auth";
 import seedSite from "@/data/site.json";
+import { getContent } from "@/lib/content";
+import { saveEmailSetting, sendEmail } from "@/lib/email";
 
 export async function signIn(formData) {
   if (await tooManyAttempts()) redirect("/admin/login?error=locked");
@@ -31,17 +33,17 @@ export async function createPassword(formData) {
 
 export async function changePassword(formData) {
   await requireSignIn();
-  if (await tooManyAttempts()) redirect("/admin?error=locked#password");
+  if (await tooManyAttempts()) redirect("/admin/password?error=locked");
   if (!(await passwordMatches(formData.get("current") || ""))) {
     await recordFailedAttempt();
-    redirect("/admin?error=current#password");
+    redirect("/admin/password?error=current");
   }
   const password = String(formData.get("password") || "");
-  if (password.length < MIN_LENGTH) redirect("/admin?error=short#password");
-  if (password !== String(formData.get("confirm") || "")) redirect("/admin?error=mismatch#password");
+  if (password.length < MIN_LENGTH) redirect("/admin/password?error=short");
+  if (password !== String(formData.get("confirm") || "")) redirect("/admin/password?error=mismatch");
   await replacePassword(password);
   await startSession();
-  redirect("/admin?saved=password#password");
+  redirect("/admin/password?saved=1");
 }
 
 export async function signOut() {
@@ -60,13 +62,13 @@ const safeUrl = (value) => (/^(https?:\/\/|\/(?!\/)|mailto:)/i.test(value) ? val
 async function ready() {
   await requireSignIn();
   const db = sql();
-  if (!db) redirect("/admin?error=nodb");
+  if (!db) redirect("/admin/login");
   return db;
 }
 
 function done(section) {
   revalidatePath("/");
-  redirect(`/admin?saved=${section}#${section}`);
+  redirect(`/admin/${section}?saved=1`);
 }
 
 export async function saveSite(formData) {
@@ -92,7 +94,7 @@ export async function saveProject(formData) {
     link: safeUrl(text(formData, "link")),
     sort_order: number(formData, "sortOrder"),
   };
-  if (!row.title || !row.category) redirect("/admin?error=missing#projects");
+  if (!row.title || !row.category) redirect(`/admin/projects/${number(formData, "id") || "new"}?error=missing`);
   const id = number(formData, "id");
   if (id) await db`update projects set ${db(row)} where id = ${id}`;
   else await db`insert into projects ${db(row)}`;
@@ -108,7 +110,7 @@ export async function saveExperience(formData) {
     highlights: lines(formData, "highlights"),
     sort_order: number(formData, "sortOrder"),
   };
-  if (!row.company || !row.role) redirect("/admin?error=missing#experience");
+  if (!row.company || !row.role) redirect(`/admin/experience/${number(formData, "id") || "new"}?error=missing`);
   const id = number(formData, "id");
   if (id) await db`update experiences set ${db(row)} where id = ${id}`;
   else await db`insert into experiences ${db(row)}`;
@@ -122,7 +124,7 @@ export async function saveService(formData) {
     text: text(formData, "text"),
     sort_order: number(formData, "sortOrder"),
   };
-  if (!row.title) redirect("/admin?error=missing#services");
+  if (!row.title) redirect(`/admin/services/${number(formData, "id") || "new"}?error=missing`);
   const id = number(formData, "id");
   if (id) await db`update services set ${db(row)} where id = ${id}`;
   else await db`insert into services ${db(row)}`;
@@ -140,7 +142,7 @@ export async function saveSkills(formData) {
   done("skills");
 }
 
-const TABLES = { projects: "projects", experience: "experiences", services: "services" };
+const TABLES = { projects: "projects", experience: "experiences", services: "services", messages: "messages" };
 
 export async function deleteItem(formData) {
   const db = await ready();
@@ -150,4 +152,29 @@ export async function deleteItem(formData) {
   if (!table || !id) redirect("/admin");
   await db`delete from ${db(table)} where id = ${id}`;
   done(section);
+}
+
+export async function saveEmailSetup(formData) {
+  await ready();
+  if (formData.get("remove")) {
+    await saveEmailSetting("resend_api_key", "");
+    redirect("/admin/email?saved=removed");
+  }
+  const apiKey = text(formData, "apiKey");
+  if (apiKey) await saveEmailSetting("resend_api_key", apiKey);
+  if (formData.has("to")) await saveEmailSetting("contact_to", text(formData, "to"));
+  if (formData.has("from")) await saveEmailSetting("contact_from", text(formData, "from"));
+  redirect("/admin/email?saved=saved");
+}
+
+export async function sendTestEmail() {
+  await ready();
+  const { site } = await getContent();
+  const result = await sendEmail({
+    subject: "Test email from your portfolio",
+    text: "Your contact form is connected. Messages sent from your portfolio will arrive like this one.",
+    fallbackTo: site.email,
+  });
+  if (result.ok) redirect("/admin/email?saved=sent");
+  redirect(`/admin/email?failed=${encodeURIComponent(result.error)}`);
 }

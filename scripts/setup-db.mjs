@@ -60,6 +60,19 @@ try {
     password_hash text not null,
     updated_at timestamptz not null default now()
   )`;
+  await sql`create table if not exists messages (
+    id serial primary key,
+    name text not null,
+    email text not null,
+    message text not null,
+    ip text not null default '',
+    emailed boolean not null default false,
+    created_at timestamptz not null default now()
+  )`;
+  await sql`create table if not exists private_settings (
+    key text primary key,
+    value text not null default ''
+  )`;
   await sql`create table if not exists login_attempts (
     id serial primary key,
     ip text not null,

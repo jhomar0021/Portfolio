@@ -4,7 +4,7 @@ Next.js site. All content (site text, services, projects, experience, skills) is
 
 ## How the database works
 
-- Tables: `projects`, `experiences`, `skills`, `services`, `settings` (site text and links), `admin_auth` (the dashboard password hash), plus `login_attempts` for sign-in rate limiting.
+- Tables: `projects`, `experiences`, `skills`, `services`, `settings` (site text and links), `messages` (contact form submissions), `private_settings` (email setup), `admin_auth` (the dashboard password hash), plus `login_attempts` for sign-in rate limiting.
 - `scripts/setup-db.mjs` runs before every build. It creates the tables and, only if a table is empty, loads the starting content from `/data/*.json`. It never overwrites existing rows.
 - Until `DATABASE_URL` is set, the site shows the content in `/data` directly.
 

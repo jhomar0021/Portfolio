@@ -1,5 +1,7 @@
 import Image from "next/image";
+import ContactForm from "@/components/ContactForm";
 import Projects from "@/components/Projects";
+import Skills from "@/components/Skills";
 import { getContent } from "@/lib/content";
 
 // Re-read the database at most once a minute. Saving in the dashboard refreshes it at once.
@@ -37,10 +39,11 @@ export default async function Home() {
           <a href="#top" className="brand">Jhomar Altesin</a>
           <nav aria-label="Sections">
             <a href="#services">Services</a>
+            <a href="#skills">Skills</a>
             <a href="#projects">Projects</a>
             <a href="#experience">Experience</a>
           </nav>
-          <a href={mail} className="btn btn-small">Email Jhomar</a>
+          <a href="#contact" className="btn btn-small">Send a message</a>
         </div>
       </header>
 
@@ -52,7 +55,7 @@ export default async function Home() {
               <p className="lede">{site.hero_text}</p>
               {site.hero_fact ? <p className="fact">{site.hero_fact}</p> : null}
               <div className="actions">
-                <a href={mail} className="btn">Email Jhomar</a>
+                <a href="#contact" className="btn">Send a message</a>
                 {site.cv_url ? (
                   <a href={site.cv_url} target="_blank" rel="noopener" className="btn btn-ghost">Download CV</a>
                 ) : null}
@@ -88,6 +91,14 @@ export default async function Home() {
           </div>
         </section>
 
+        <section id="skills" className="section section-dark skills-section">
+          <div className="wrap">
+            <h2>Skills</h2>
+            <p className="section-intro">The tools I build and automate with.</p>
+          </div>
+          <Skills skills={skills} />
+        </section>
+
         <section id="projects" className="section">
           <div className="wrap">
             <h2>Projects</h2>
@@ -97,12 +108,7 @@ export default async function Home() {
 
         <section id="experience" className="section section-tint">
           <div className="wrap">
-            <div className="split-head">
-              <h2>Experience</h2>
-              <ul className="skills" aria-label="Skills">
-                {skills.map((s) => <li key={s.id}>{s.name}</li>)}
-              </ul>
-            </div>
+            <h2>Experience</h2>
             <ol className="jobs">
               {experience.map((job) => (
                 <li key={job.id} className="job">
@@ -119,16 +125,19 @@ export default async function Home() {
         </section>
 
         <section id="contact" className="section contact">
-          <div className="wrap">
-            <h2>{site.contact_title}</h2>
-            <p>{site.contact_text}</p>
-            <a className="contact-mail" href={mail}>{site.email}</a>
-            <ul className="contact-links">
-              {site.phone ? <li><a href={`tel:${site.phone.replace(/[^+\d]/g, "")}`}>{site.phone}</a></li> : null}
-              {links.map(([label, href]) => (
-                <li key={label}><a href={href} target="_blank" rel="noopener noreferrer">{label}</a></li>
-              ))}
-            </ul>
+          <div className="wrap contact-grid">
+            <div>
+              <h2>{site.contact_title}</h2>
+              <p>{site.contact_text}</p>
+              <ul className="contact-links">
+                <li><a href={mail}>{site.email}</a></li>
+                {site.phone ? <li><a href={`tel:${site.phone.replace(/[^+\d]/g, "")}`}>{site.phone}</a></li> : null}
+                {links.map(([label, href]) => (
+                  <li key={label}><a href={href} target="_blank" rel="noopener noreferrer">{label}</a></li>
+                ))}
+              </ul>
+            </div>
+            <ContactForm />
           </div>
         </section>
       </main>
