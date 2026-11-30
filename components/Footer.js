@@ -15,14 +15,35 @@ function Brand({ icon }) {
   );
 }
 
-export default function Footer({ site }) {
+export function Socials({ site, email = true, light = false }) {
   const socials = [
     ["LinkedIn", site.linkedin, <Brand key="i" icon={linkedin} />, "#0a66c2"],
-    ["GitHub", site.github, <Brand key="i" icon={siGithub} />, "#ffffff"],
+    ["GitHub", site.github, <Brand key="i" icon={siGithub} />, light ? "#0e1b2c" : "#ffffff"],
     ["Facebook", site.facebook, <Brand key="i" icon={siFacebook} />, "#0866ff"],
-    ["Email", site.email ? `mailto:${site.email}` : "", <Mail key="i" size={22} aria-hidden="true" />, "#f0a530"],
+    ["Email", email && site.email ? `mailto:${site.email}` : "", <Mail key="i" size={22} aria-hidden="true" />, "#f0a530"],
   ].filter(([, href]) => href);
+  if (!socials.length) return null;
 
+  return (
+    <ul className={`socials${light ? " socials-light" : ""}`}>
+      {socials.map(([label, href, icon, color]) => (
+        <li key={label}>
+          <a
+            href={href}
+            aria-label={label}
+            title={label}
+            style={{ "--brand-color": color }}
+            {...(href.startsWith("mailto:") ? {} : { target: "_blank", rel: "noopener noreferrer" })}
+          >
+            {icon}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export default function Footer({ site }) {
   return (
     <footer className="footer">
       <div className="wrap footer-top">
@@ -37,21 +58,7 @@ export default function Footer({ site }) {
           <a href="#experience">Experience</a>
           <a href="#contact">Contact</a>
         </nav>
-        <ul className="socials">
-          {socials.map(([label, href, icon, color]) => (
-            <li key={label}>
-              <a
-                href={href}
-                aria-label={label}
-                title={label}
-                style={{ "--brand-color": color }}
-                {...(href.startsWith("mailto:") ? {} : { target: "_blank", rel: "noopener noreferrer" })}
-              >
-                {icon}
-              </a>
-            </li>
-          ))}
-        </ul>
+        <Socials site={site} />
       </div>
       <div className="wrap footer-base">
         <span>© {new Date().getFullYear()} Jhomar Altesin</span>

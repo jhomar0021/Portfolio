@@ -181,7 +181,11 @@ h3 { font-size: 1.2rem; font-weight: 600; line-height: 1.25; }
 .contact h2 { max-width: 16ch; margin-bottom: 1rem; }
 .contact p { color: var(--muted); font-size: 1.15rem; max-width: 30rem; }
 .contact-links { display: grid; gap: 0.5rem; margin-top: 2rem; justify-items: start; }
-.contact-links a { color: var(--ink); overflow-wrap: anywhere; }
+.contact-links a { color: var(--ink); overflow-wrap: anywhere; display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 500; text-decoration: none; }
+.contact-links svg { color: var(--brand); flex-shrink: 0; }
+.contact .socials { margin-top: 1.5rem; }
+.socials.socials-light a { background: var(--paper); border-color: var(--line); color: var(--ink); }
+.socials.socials-light a:hover, .socials.socials-light a[aria-label="GitHub"]:hover { color: #fff; border-color: var(--brand-color); }
 .contact-form { display: grid; gap: 1rem; padding: clamp(1.25rem, 3vw, 2rem); border-radius: 16px; background: var(--ink); color: #fff; }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 .form-field { display: grid; gap: 0.35rem; }

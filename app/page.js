@@ -1,6 +1,7 @@
 import Image from "next/image";
+import { Mail, Phone } from "lucide-react";
 import ContactForm from "@/components/ContactForm";
-import Footer from "@/components/Footer";
+import Footer, { Socials } from "@/components/Footer";
 import Projects from "@/components/Projects";
 import Skills from "@/components/Skills";
 import { getContent } from "@/lib/content";
@@ -27,11 +28,6 @@ function Photo({ src }) {
 export default async function Home() {
   const { projects, experience, skills, services, site } = await getContent();
   const mail = `mailto:${site.email}`;
-  const links = [
-    ["LinkedIn", site.linkedin],
-    ["GitHub", site.github],
-    ["Facebook", site.facebook],
-  ].filter(([, href]) => href);
 
   return (
     <>
@@ -131,12 +127,12 @@ export default async function Home() {
               <h2>{site.contact_title}</h2>
               <p>{site.contact_text}</p>
               <ul className="contact-links">
-                <li><a href={mail}>{site.email}</a></li>
-                {site.phone ? <li><a href={`tel:${site.phone.replace(/[^+\d]/g, "")}`}>{site.phone}</a></li> : null}
-                {links.map(([label, href]) => (
-                  <li key={label}><a href={href} target="_blank" rel="noopener noreferrer">{label}</a></li>
-                ))}
+                <li><a href={mail}><Mail size={20} aria-hidden="true" />{site.email}</a></li>
+                {site.phone ? (
+                  <li><a href={`tel:${site.phone.replace(/[^+\d]/g, "")}`}><Phone size={20} aria-hidden="true" />{site.phone}</a></li>
+                ) : null}
               </ul>
+              <Socials site={site} email={false} light />
             </div>
             <ContactForm />
           </div>
