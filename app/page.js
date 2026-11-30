@@ -1,5 +1,6 @@
 import Image from "next/image";
 import ContactForm from "@/components/ContactForm";
+import Footer from "@/components/Footer";
 import Projects from "@/components/Projects";
 import Skills from "@/components/Skills";
 import { getContent } from "@/lib/content";
@@ -142,9 +143,7 @@ export default async function Home() {
         </section>
       </main>
 
-      <footer className="footer">
-        <div className="wrap">© {new Date().getFullYear()} Jhomar Altesin</div>
-      </footer>
+      <Footer site={site} />
     </>
   );
 }

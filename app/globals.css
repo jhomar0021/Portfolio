@@ -199,7 +199,28 @@ h3 { font-size: 1.2rem; font-weight: 600; line-height: 1.25; }
 .btn-light:hover { background: var(--signal); border-color: var(--signal); color: var(--ink); }
 .btn[disabled] { opacity: 0.6; cursor: wait; transform: none; }
 
-.footer { background: var(--ink); color: #8a97ad; padding: 1.5rem 0; font-size: 0.95rem; }
+/* Footer */
+.footer { background: var(--ink); color: #b4bfd1; }
+.footer-top { display: grid; grid-template-columns: 1.2fr auto auto; gap: 2rem 4rem; align-items: center; padding: 3.5rem 0 2.5rem; }
+.footer-name { font-family: var(--display); font-weight: 700; font-size: 1.5rem; letter-spacing: -0.02em; color: #fff; }
+.footer-role { margin-top: 0.25rem; }
+.footer-nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+.footer-nav a, .footer-base a {
+  color: #b4bfd1; text-decoration: none; font-weight: 500; padding-bottom: 2px;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat;
+  transition: background-size 0.25s ease, color 0.15s ease;
+}
+.footer-nav a:hover, .footer-base a:hover { color: #fff; background-size: 100% 2px; }
+.socials { display: flex; gap: 0.6rem; }
+.socials a {
+  display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border-radius: 12px;
+  background: #16263b; border: 1px solid #25384f; color: #fff;
+  transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.socials a:hover { transform: translateY(-3px); background: var(--brand-color); border-color: var(--brand-color); color: #fff; }
+.socials a[aria-label="GitHub"]:hover, .socials a[aria-label="Email"]:hover { color: var(--ink); }
+.socials a:active { transform: translateY(1px); }
+.footer-base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.5rem; padding: 1.25rem 0 1.5rem; border-top: 1px solid #22344d; font-size: 0.95rem; color: #8a97ad; }
 
 /* Dashboard */
 .panel { display: grid; grid-template-columns: 15rem 1fr; min-height: 100svh; background: var(--tint); }
@@ -292,6 +313,7 @@ a.row:hover .row-title { color: var(--brand); }
 @media (max-width: 860px) {
   .wrap { width: min(1160px, 100% - 2.5rem); }
   .hero-grid, .services-grid, .contact-grid, .form-row { grid-template-columns: 1fr; }
+  .footer-top { grid-template-columns: 1fr; gap: 1.5rem; padding: 2.5rem 0 2rem; }
   .hero { padding-top: 2.5rem; }
   .hero-photo img { aspect-ratio: 3 / 2; }
   .projects { grid-template-columns: 1fr; }
