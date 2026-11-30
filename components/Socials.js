@@ -15,17 +15,17 @@ function Brand({ icon }) {
   );
 }
 
-export function Socials({ site, email = true, light = false }) {
+export default function Socials({ site, email = true }) {
   const socials = [
     ["LinkedIn", site.linkedin, <Brand key="i" icon={linkedin} />, "#0a66c2"],
-    ["GitHub", site.github, <Brand key="i" icon={siGithub} />, light ? "#0e1b2c" : "#ffffff"],
+    ["GitHub", site.github, <Brand key="i" icon={siGithub} />, "#ffffff"],
     ["Facebook", site.facebook, <Brand key="i" icon={siFacebook} />, "#0866ff"],
     ["Email", email && site.email ? `mailto:${site.email}` : "", <Mail key="i" size={22} aria-hidden="true" />, "#f0a530"],
   ].filter(([, href]) => href);
   if (!socials.length) return null;
 
   return (
-    <ul className={`socials${light ? " socials-light" : ""}`}>
+    <ul className="socials">
       {socials.map(([label, href, icon, color]) => (
         <li key={label}>
           <a
@@ -40,30 +40,5 @@ export function Socials({ site, email = true, light = false }) {
         </li>
       ))}
     </ul>
-  );
-}
-
-export default function Footer({ site }) {
-  return (
-    <footer className="footer">
-      <div className="wrap footer-top">
-        <div>
-          <p className="footer-name">Jhomar Altesin</p>
-          <p className="footer-role">CRM automation specialist and full stack developer</p>
-        </div>
-        <nav className="footer-nav" aria-label="Footer">
-          <a href="#services">Services</a>
-          <a href="#skills">Skills</a>
-          <a href="#projects">Projects</a>
-          <a href="#experience">Experience</a>
-          <a href="#contact">Contact</a>
-        </nav>
-        <Socials site={site} />
-      </div>
-      <div className="wrap footer-base">
-        <span>© {new Date().getFullYear()} Jhomar Altesin</span>
-        <a href="#top">Back to top</a>
-      </div>
-    </footer>
   );
 }

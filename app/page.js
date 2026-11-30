@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { Mail, Phone } from "lucide-react";
 import ContactForm from "@/components/ContactForm";
-import Footer, { Socials } from "@/components/Footer";
+import Socials from "@/components/Socials";
 import Projects from "@/components/Projects";
 import Skills from "@/components/Skills";
 import { getContent } from "@/lib/content";
@@ -120,26 +120,28 @@ export default async function Home() {
             </ol>
           </div>
         </section>
-
-        <section id="contact" className="section contact">
-          <div className="wrap contact-grid">
-            <div>
-              <h2>{site.contact_title}</h2>
-              <p>{site.contact_text}</p>
-              <ul className="contact-links">
-                <li><a href={mail}><Mail size={20} aria-hidden="true" />{site.email}</a></li>
-                {site.phone ? (
-                  <li><a href={`tel:${site.phone.replace(/[^+\d]/g, "")}`}><Phone size={20} aria-hidden="true" />{site.phone}</a></li>
-                ) : null}
-              </ul>
-              <Socials site={site} email={false} light />
-            </div>
-            <ContactForm />
-          </div>
-        </section>
       </main>
 
-      <Footer site={site} />
+      <footer id="contact" className="contact">
+        <div className="wrap contact-grid">
+          <div>
+            <h2>{site.contact_title}</h2>
+            <p>{site.contact_text}</p>
+            <ul className="contact-links">
+              <li><a href={mail}><Mail size={20} aria-hidden="true" />{site.email}</a></li>
+              {site.phone ? (
+                <li><a href={`tel:${site.phone.replace(/[^+\d]/g, "")}`}><Phone size={20} aria-hidden="true" />{site.phone}</a></li>
+              ) : null}
+            </ul>
+            <Socials site={site} email={false} />
+          </div>
+          <ContactForm />
+        </div>
+        <div className="wrap footer-base">
+          <span>© {new Date().getFullYear()} Jhomar Altesin</span>
+          <a href="#top">Back to top</a>
+        </div>
+      </footer>
     </>
   );
 }
