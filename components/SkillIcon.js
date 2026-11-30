@@ -1,10 +1,10 @@
 import {
-  siBootstrap, siCss, siDocker, siElementor, siFigma, siGit, siGithub, siGooglesheets, siHtml5,
+  siBootstrap, siClaudecode, siCss, siDocker, siElementor, siFigma, siGit, siGithub, siGooglesheets, siHtml5,
   siJavascript, siJquery, siLaravel, siMake, siMysql, siN8n, siNextdotjs, siNodedotjs, siPhp,
   siPostgresql, siPython, siReact, siSass, siShopify, siStripe, siTailwindcss, siTypescript,
   siVercel, siVuedotjs, siWoocommerce, siWordpress, siZapier,
 } from "simple-icons";
-import { Bot, Code, Database, Headset, Layers, Mail, Plug, Search, Webhook, Workflow } from "lucide-react";
+import { Bot, BrainCircuit, Code, Database, Headset, Layers, Mail, Plug, Search, SquareTerminal, Webhook, Workflow } from "lucide-react";
 
 // Brand logos, matched on the skill's name with spaces and punctuation removed.
 const brands = {
@@ -16,11 +16,13 @@ const brands = {
   git: siGit, github: siGithub, figma: siFigma, python: siPython, laravel: siLaravel,
   shopify: siShopify, zapier: siZapier, make: siMake, n8n: siN8n, stripe: siStripe,
   elementor: siElementor, woocommerce: siWoocommerce, vercel: siVercel, docker: siDocker,
-  googlesheets: siGooglesheets,
+  googlesheets: siGooglesheets, claudecode: siClaudecode, claude: siClaudecode,
 };
 
 // Everything else gets a line icon chosen by a word in the name.
 const generic = [
+  [/codex|copilot|cursor/, SquareTerminal],
+  [/ai-assisted|ai assisted|ai coding|agentic|\bllm\b/, BrainCircuit],
   [/highlevel|ghl|funnel/, Layers],
   [/workflow|journey|process/, Workflow],
   [/automation|crm|bot|ai\b/, Bot],

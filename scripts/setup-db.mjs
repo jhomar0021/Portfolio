@@ -87,6 +87,20 @@ try {
   await seedIfEmpty("skills", (await read("skills")).map((name, i) => ({ name, sort_order: i })));
   await seedIfEmpty("services", (await read("services")).map((r, i) => ({ ...r, sort_order: i })));
 
+  // One-off content changes. Each runs once, so later edits in the dashboard are never undone.
+  await sql`create table if not exists migrations (id text primary key, at timestamptz not null default now())`;
+  const once = async (id, run) => {
+    const added = await sql`insert into migrations (id) values (${id}) on conflict (id) do nothing returning id`;
+    if (added.length) { await run(); console.log(`[db] Applied ${id}.`); }
+  };
+  await once("2026-12-01-ai-skills", async () => {
+    for (const name of ["AI-Assisted Development", "Claude Code", "Codex"]) {
+      await sql`insert into skills (name, sort_order)
+                select ${name}, coalesce(max(sort_order), -1) + 1 from skills
+                having not exists (select 1 from skills where lower(name) = lower(${name}))`;
+    }
+  });
+
   // Settings: add any key that is missing, never change one that exists.
   const site = Object.entries(await read("site")).map(([key, value]) => ({ key, value }));
   await sql`insert into settings ${sql(site)} on conflict (key) do nothing`;

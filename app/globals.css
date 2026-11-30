@@ -323,7 +323,7 @@ a.row:hover .row-title { color: var(--brand); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .marquee { flex-wrap: wrap; justify-content: center; mask-image: none; }
+  .marquee { flex-wrap: wrap; justify-content: center; mask-image: none; overflow: visible; padding: 0 1.5rem; }
   .marquee-set[aria-hidden] { display: none; }
-  .marquee-set { flex-wrap: wrap; justify-content: center; }
+  .marquee-set { flex-wrap: wrap; justify-content: center; min-width: 0; flex-shrink: 1; }
 }
