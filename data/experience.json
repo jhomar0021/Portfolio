@@ -1,5 +1,17 @@
 [
   {
+    "company": "Temporary 123",
+    "role": "Head Planner / Department Lead, AI Business Development",
+    "duration": "Present",
+    "highlights": [
+      "Lead planning for AI business development, websites, and directories",
+      "Build and maintain responsive rental websites, product catalogs, and city service pages",
+      "Manage GitHub repositories, Vercel deployments, and website quality checks",
+      "Develop internal tracking tools with API connections, synchronization, and filters",
+      "Implement webhooks and business-system integrations"
+    ]
+  },
+  {
     "company": "Smarter Websites",
     "role": "Web / CRM Developer",
     "duration": "Jun 2024 - Apr 2026",

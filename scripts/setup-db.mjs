@@ -90,15 +90,25 @@ try {
   // One-off content changes. Each runs once, so later edits in the dashboard are never undone.
   await sql`create table if not exists migrations (id text primary key, at timestamptz not null default now())`;
   const once = async (id, run) => {
-    const added = await sql`insert into migrations (id) values (${id}) on conflict (id) do nothing returning id`;
-    if (added.length) { await run(); console.log(`[db] Applied ${id}.`); }
+    await sql.begin(async (tx) => {
+      const added = await tx`insert into migrations (id) values (${id}) on conflict (id) do nothing returning id`;
+      if (added.length) { await run(tx); console.log(`[db] Applied ${id}.`); }
+    });
   };
-  await once("2026-12-01-ai-skills", async () => {
+  await once("2026-12-01-ai-skills", async (tx) => {
     for (const name of ["AI-Assisted Development", "Claude Code", "Codex"]) {
-      await sql`insert into skills (name, sort_order)
+      await tx`insert into skills (name, sort_order)
                 select ${name}, coalesce(max(sort_order), -1) + 1 from skills
                 having not exists (select 1 from skills where lower(name) = lower(${name}))`;
     }
+  });
+  await once("2026-12-05-temporary123-experience", async (tx) => {
+    const currentRole = (await read("experience")).find((job) => job.company === "Temporary 123");
+    if (!currentRole) throw new Error("Temporary 123 experience is missing from the starting content.");
+    const existing = await tx`select id from experiences where lower(btrim(company)) = lower(${currentRole.company})`;
+    if (existing.length) return;
+    const [{ sort_order }] = await tx`select coalesce(min(sort_order), 0) - 1 as sort_order from experiences`;
+    await tx`insert into experiences ${tx({ ...currentRole, sort_order })}`;
   });
 
   // Settings: add any key that is missing, never change one that exists.
